@@ -56,5 +56,6 @@ gradle-versions-plugin = { id = "io.github.ben-manes.versions", version.ref = "g
 lombok-plugin = { id = "io.freefair.lombok", version.ref = "gradle-plugin-lombok-version" }
 pitest-plugin = { id = "info.solidsoft.pitest", version.ref = "gradle-plugin-pitest-version" }
 spotless-plugin-gradle = { id = "com.diffplug.spotless", version.ref = "gradle-plugin-spotless-version" }
+own-display = { id = "io.github.astrapi69.own-display", version.ref = "gradle-plugin-own-display-version" }
 test-results-complete = { id = "io.github.astrapi69.test-results-complete", version.ref = "gradle-plugin-own-display-version" }
 versionCatalogUpdate = { id = "nl.littlerobots.version-catalog-update", version.ref = "gradle-plugin-version-catalog-update-version" }
