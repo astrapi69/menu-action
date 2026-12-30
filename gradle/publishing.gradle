@@ -8,20 +8,45 @@ task sourcesJar(type: Jar) {
 task javadocJar(type: Jar) {
     from javadoc
     archiveClassifier.set("javadoc")
-    javadoc {
-        failOnError = false
+}
+
+// javadoc reads what delombok writes. A delombok that resolves nothing leaves the annotations as they are and still
+// ends as a success, and the getters and setters are missing from the pages. So the task looks at what it wrote
+delombok {
+    // named here and not in the action: the configuration cache allows no access to the project in there
+    def delomboked = objects.fileTree().from(target).matching { include '**/*.java' }
+    doLast {
+        def written = delomboked.files
+        // @NonNull is the one annotation delombok keeps; of @SuperBuilder only the import stays
+        def untouched = written.findAll {
+            it.getText('UTF-8') =~ /import lombok\.(?!NonNull;|experimental\.SuperBuilder;)/
+        }
+        if (written.isEmpty() || !untouched.isEmpty()) {
+            throw new GradleException("delombok wrote ${written.size()} files, "
+                + "${untouched.size()} of them still with Lombok annotations: ${untouched*.name}")
+        }
+        logger.lifecycle("delombok: ${written.size()} files, no Lombok annotation left")
     }
 }
 
+// An error and a warning both break the build, instead of ending up in the published -javadoc.jar: -Werror
+// turns each warning into an error, failOnError lets that error fail the task, and check depends on javadoc,
+// so that ./gradlew build and CI run it. As in the rest of the family (astrapi69/resourcebundle-core#58)
 javadoc {
-    failOnError = false
+    failOnError = true
+    options.encoding = "UTF-8"
+    options.addBooleanOption("Werror", true)
+    options.addBooleanOption("html5", true)
     // lombok generated getters, setters and builders have no javadoc tags, so the doclint
     // group 'missing' is disabled; syntax, reference and html problems are still reported
     options.addStringOption("Xdoclint:all,-missing", "-quiet")
-    if(JavaVersion.current().isJava9Compatible()) {
-        options.addBooleanOption("html5", true)
-    }
+    // The pages take their own words from the locale of the javadoc JVM, so the same commit gave another
+    // -javadoc.jar on a German machine. -locale alone is not enough, so the JVM's locale is pinned as well
+    options.locale = "en"
+    options.jFlags("-Duser.language=en", "-Duser.country=US")
 }
+
+check.dependsOn javadoc
 
 publishing {
     publications {
