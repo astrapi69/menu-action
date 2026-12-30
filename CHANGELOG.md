@@ -9,6 +9,8 @@ CHANGED:
 - update of gradle to new version 9.9.4
 - update of gradle plugins: own-display and test-results-complete to version 1.1, version-catalog-update to 1.1.3; the
   API comparison runs on japicmp 1.1.0
+- a javadoc error or warning stops the build, so that no broken link reaches the published -javadoc.jar; the one there was,
+  from MenuInfoExporter to MenuBuilder, works now
 - publishing as in the rest of the family (#7): the Central Portal through the nmcp settings plugin, a release
   waiting for the maintainer (USER_MANAGED), the signing subkey through GPG_KEY_ID, a refused upload when only half
   of the key is set, and uploads only from CI, a release only from its RELEASE-* tag
