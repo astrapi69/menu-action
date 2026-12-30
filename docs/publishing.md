@@ -227,9 +227,10 @@ as well.
 **Consumers can not load the jar: `Unsupported class file major version 69`.** menu-action 5.x is
 compiled for Java 25; the consumer must run on Java 25 or later.
 
-**Javadoc warnings in the publish log.** The doclint group `missing` is disabled in
-`gradle/publishing.gradle`, remaining warnings point to real javadoc problems (broken links or
-html) and should be fixed.
+**The build stops at the task `javadoc`.** An error and a warning both fail `./gradlew build`, so that a
+broken link never ends up in the published `-javadoc.jar`. The message names the file below
+`build/generated/sources/delombok`, the mistake is in the source file of the same name. Only the doclint
+group `missing` is disabled, in `gradle/publishing.gradle`.
 
 ## Files involved
 
